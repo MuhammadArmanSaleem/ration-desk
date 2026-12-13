@@ -58,13 +58,19 @@ The ration record already exists in the saved data. This feature fills it.
 - The page calls `distribute`, shows the refusal or the package and slip, then saves.
 
 ## 5. Screens
-- `/distribute`: a CNIC box, a date box (filled with today as `YYYY-MM-DD`), and a Give ration button.
+- `/distribute`: a date box (filled with today as `YYYY-MM-DD`), a search box ("Name, area or CNIC digits"), and a table of registered families.
+- The table shows name, masked CNIC, area, members and status. An eligible family has a Give ration button; a review or not-eligible family shows its status instead.
+- A family already served in the chosen month shows "Got this month" and has no button.
+- Choosing a family calls `distribute` with that family's full CNIC from the desk data, so the volunteer never types or sees it.
 - After a success the page shows a slip box: slip number, family name, date, and the five package quantities. It stays on screen so the volunteer can read it out.
 - After a refusal the page shows the message in the error style, and no slip box.
 - The page also shows the last five rations from the saved records: slip, masked CNIC and date.
 - The menu adds a Distribution link; the home page adds a Distribution card.
 
 ## 6. Test plan
+| Test name | Checks criterion | Test file |
+|---|---|---|
+| Page check: find a family by name and give ration without typing the CNIC | R9-d, R9-e | headless browser check (manual) |
 | Test name | Checks criterion | Test file |
 |---|---|---|
 | R16-a: an eligible family gets ration | R16-a | tests/03-distribution.test.ts |
@@ -103,3 +109,6 @@ The ration record already exists in the saved data. This feature fills it.
 - A copied stock or package object could let the page change the desk. Return copies.
 - Saving the desk in the page must happen after `distribute` returns, including after a refusal, because the refusal changes nothing and saving is harmless.
 - The page must not show a slip after a refusal. Keep the last slip only on success.
+- The family table could leak a full CNIC into the page source or a search hint. Render only `maskCnic(family.cnic)`, and never put the full CNIC in a title, placeholder or visible text.
+- Search must match name, area, masked CNIC and plain CNIC digits, because a volunteer may type any of them.
+- A family served in the chosen month must not show a button, or the volunteer will try again and get a refusal.

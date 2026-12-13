@@ -6,10 +6,11 @@
 > A spec says WHAT and WHY. No code, file names or libraries.
 
 ## 1. Goal
-On distribution day a volunteer enters the CNIC of the family in front of them. The desk checks that the family is registered, eligible and has not already collected this month, checks that the store room has the whole package, then gives the package and a slip. The stock goes down at the same moment. A refused family changes nothing, so the register and the store room always agree.
+On distribution day a volunteer finds the family in the desk's list by name and masked CNIC, because the full CNIC is never shown on the screen. The desk checks that the family is registered, eligible and has not already collected this month, checks that the store room has the whole package, then gives the package and a slip. The stock goes down at the same moment. A refused family changes nothing, so the register and the store room always agree.
 
 ## 2. User stories
 - As a volunteer, I want the desk to refuse anyone who should not get ration, so that ration goes only to eligible families.
+- As a volunteer, I want to find the family by name and masked CNIC, so that I never need to read a full CNIC that the screen must hide.
 - As a volunteer, I want a clear message for each refusal, so that I can explain it to the family without arguing.
 - As a volunteer, I want the whole package checked before anything is taken, so that a family never gets half a package.
 - As a volunteer, I want a slip number for every ration, so that the desk has a record of what was given.
@@ -57,6 +58,8 @@ On distribution day a volunteer enters the CNIC of the family in front of them. 
 - R22-a: Given a successful ration on 2026-12-14, when the desk data is read, then it holds one ration record for CNIC, date 2026-12-14, month 2026-12, the slip and the package.
 - R22-b: Given only refused attempts, when the desk data is read, then there are no ration records and no slip was used.
 - R23-a: Given the date is not a real date in the shape YYYY-MM-DD, when ration is given, then it is refused with a clear message and nothing changes.
+- R9-d: Given a registered eligible family, when the volunteer uses the Distribution page, then they can find the family by name or masked CNIC and give ration without typing the full CNIC.
+- R9-e: Given the Distribution page is open, when the family table is shown, then it never contains a full CNIC.
 
 ## 5. Edge cases
 - The month is the calendar month of the date. 2026-12-31 and 2026-12-01 are the same month; 2027-01-01 is a new month.
@@ -68,6 +71,10 @@ On distribution day a volunteer enters the CNIC of the family in front of them. 
 - The date must be a real date in the shape YYYY-MM-DD, for example 2026-02-30 is refused.
 - A family with exactly 4 members gets Small; exactly 5 gets Large.
 - Data saved before this feature has no rations and a slip count of 0, so the first new ration is RD-0001.
+- The Distribution page lists registered families with name, masked CNIC, area, members and status, and the volunteer gives ration by choosing a family.
+- A family already served this month is marked "Got this month" and its button is disabled.
+- A review or not-eligible family is in the list but has no Give ration button.
+- A search with no match says that no family was found and to register the family first.
 
 ## 6. Not included
 - Cancelling or returning a ration
@@ -89,3 +96,4 @@ The client meeting was removed from this run by the lead. These reference decisi
 
 ## 8. Change log
 - v1 (2026-12-14): first version
+- v2 (2026-12-14): the Distribution page picks the family from a searchable list instead of asking the volunteer to type a CNIC. R9 hides the full CNIC, so typing it was the wrong flow. Rules R16 to R21 are unchanged.
