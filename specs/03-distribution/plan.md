@@ -61,7 +61,7 @@ The ration record already exists in the saved data. This feature fills it.
 - `/distribute`: a CNIC box, a date box (filled with today as `YYYY-MM-DD`), and a Give ration button.
 - After a success the page shows a slip box: slip number, family name, date, and the five package quantities. It stays on screen so the volunteer can read it out.
 - After a refusal the page shows the message in the error style, and no slip box.
-- The page also shows a small reminder of today's rations from the saved records: slip, masked CNIC and date.
+- The page also shows the last five rations from the saved records: slip, masked CNIC and date.
 - The menu adds a Distribution link; the home page adds a Distribution card.
 
 ## 6. Test plan
