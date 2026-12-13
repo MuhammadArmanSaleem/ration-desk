@@ -96,6 +96,14 @@ a {
   background: #fff5d6;
 }
 
+.slip {
+  border-left: 6px solid #0b5cad;
+}
+
+.slip h2 {
+  margin-top: 0;
+}
+
 button,
 .button {
   display: inline-block;
