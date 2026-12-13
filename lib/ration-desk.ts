@@ -26,7 +26,10 @@ export type FamilyInput = {
   income: number; // monthly income of the whole family, in rupees
 };
 
-export type Family = FamilyInput & { status: Status };
+export type Family = Omit<FamilyInput, "area"> & {
+  area: Area;
+  status: Status;
+};
 
 /** Every action returns { ok: true, ... } or { ok: false, error: "clear message" }. */
 export type Fail = { ok: false; error: string };
