@@ -33,6 +33,14 @@ export default function Home() {
         </Link>
       </div>
 
+      <div className="card">
+        <h2>Monthly report</h2>
+        <p>See the month&apos;s totals and download them as a CSV file.</p>
+        <Link className="button" href="/report">
+          Open Report
+        </Link>
+      </div>
+
       <p className="muted">
         Data is saved in this browser, so it stays after a refresh.
       </p>
