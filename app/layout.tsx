@@ -14,6 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <nav className="menu" aria-label="Main menu">
           <Link href="/">Home</Link>
           <Link href="/families">Families</Link>
+          <Link href="/stock">Stock</Link>
         </nav>
         {children}
       </body>

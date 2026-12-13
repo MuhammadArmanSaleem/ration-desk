@@ -75,6 +75,15 @@ type DeskState = {
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d{1}$/;
 const PHONE_PATTERN = /^03\d{9}$/;
 
+/** An item is low when it is below one Large package. */
+const LOW_STOCK: Record<Item, number> = {
+  flour: 20,
+  rice: 10,
+  sugar: 4,
+  oil: 4,
+  daal: 4,
+};
+
 function emptyStock(): Record<Item, number> {
   return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
 }
@@ -314,16 +323,34 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return family ? { ...family } : undefined;
     },
 
-    addStock(_item, _quantity) {
-      throw new Error("Not built yet");
+    addStock(item, quantity) {
+      if (typeof item !== "string" || !(ITEMS as readonly string[]).includes(item)) {
+        return {
+          ok: false,
+          error: "Item must be one of flour, rice, sugar, oil or daal.",
+        };
+      }
+      if (
+        typeof quantity !== "number" ||
+        !Number.isInteger(quantity) ||
+        quantity <= 0
+      ) {
+        return {
+          ok: false,
+          error: "Quantity must be a whole number above 0.",
+        };
+      }
+
+      stock[item as Item] += quantity;
+      return { ok: true };
     },
 
     getStock() {
-      throw new Error("Not built yet");
+      return { ...stock };
     },
 
     getLowStockItems() {
-      throw new Error("Not built yet");
+      return ITEMS.filter((item) => stock[item] < LOW_STOCK[item]);
     },
 
     distribute(_cnic, _date) {

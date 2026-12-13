@@ -17,6 +17,14 @@ export default function Home() {
         </Link>
       </div>
 
+      <div className="card">
+        <h2>Stock</h2>
+        <p>Add what arrived and see which items are running low.</p>
+        <Link className="button" href="/stock">
+          Open Stock
+        </Link>
+      </div>
+
       <p className="muted">
         Data is saved in this browser, so it stays after a refresh.
       </p>
