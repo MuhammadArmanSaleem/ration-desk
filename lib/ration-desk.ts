@@ -84,6 +84,41 @@ const LOW_STOCK: Record<Item, number> = {
   daal: 4,
 };
 
+/** R13: the ration package depends on family size. */
+const SMALL_PACKAGE: Record<Item, number> = {
+  flour: 10,
+  rice: 5,
+  sugar: 2,
+  oil: 2,
+  daal: 2,
+};
+
+const LARGE_PACKAGE: Record<Item, number> = {
+  flour: 20,
+  rice: 10,
+  sugar: 4,
+  oil: 4,
+  daal: 4,
+};
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function packageFor(members: number): Record<Item, number> {
+  return members <= 4 ? SMALL_PACKAGE : LARGE_PACKAGE;
+}
+
+/** R23: only a real date in the shape YYYY-MM-DD is accepted. */
+function isRealDate(date: unknown): date is string {
+  if (typeof date !== "string" || !DATE_PATTERN.test(date)) return false;
+  const [year, month, day] = date.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  );
+}
+
 function emptyStock(): Record<Item, number> {
   return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
 }
@@ -353,8 +388,53 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return ITEMS.filter((item) => stock[item] < LOW_STOCK[item]);
     },
 
-    distribute(_cnic, _date) {
-      throw new Error("Not built yet");
+    distribute(cnic, date) {
+      if (!isRealDate(date)) {
+        return {
+          ok: false,
+          error: "Date must be a real date in the shape YYYY-MM-DD, like 2026-12-14.",
+        };
+      }
+
+      const family = families.get(cnic);
+      if (!family) {
+        return { ok: false, error: "This family is not registered." };
+      }
+      if (family.status !== "eligible") {
+        return { ok: false, error: "This family is not eligible for ration." };
+      }
+
+      const month = date.slice(0, 7);
+      if (rations.some((ration) => ration.cnic === cnic && ration.month === month)) {
+        return {
+          ok: false,
+          error: "This family already got ration this month.",
+        };
+      }
+
+      const pkg = packageFor(family.members);
+      for (const item of ITEMS) {
+        if (stock[item] < pkg[item]) {
+          return { ok: false, error: "Not enough stock for this package." };
+        }
+      }
+
+      for (const item of ITEMS) {
+        stock[item] -= pkg[item];
+      }
+      slipCounter += 1;
+      const slip = `RD-${String(slipCounter).padStart(4, "0")}`;
+
+      rations.push({
+        cnic,
+        date,
+        month,
+        slip,
+        package: { ...pkg },
+        area: family.area,
+      });
+
+      return { ok: true, slip, package: { ...pkg } };
     },
 
     getMonthlyReport(_month) {
