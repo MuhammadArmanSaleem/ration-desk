@@ -39,7 +39,7 @@ On distribution day a volunteer enters the CNIC of the family in front of them. 
 - R18-a: Given an eligible family with enough stock, when ration is given on 2026-12-14, then it is accepted.
 - R18-b: Given the same family got ration on 2026-12-14, when ration is given again on 2026-12-20, then it is refused with "This family already got ration this month." and the stock does not change again.
 - R18-c: Given ration on 2026-12-31, when ration is given again on 2027-01-01, then it is accepted.
-- R18-d: Given ration on 2026-12-31, when ration is given again on 2026-11-30, then it is refused, because November was already used.
+- R18-d: Given ration on 2026-12-01, when ration is given again on 2026-12-31, then it is refused, because both dates are in the same month.
 - R18-e: Given one family got ration this month, when a second eligible family comes, then the second family is still accepted.
 - R19-a: Given a family with 1 member and exactly one Small package in stock, when ration is given, then the package is flour 10, rice 5, sugar 2, oil 2, daal 2.
 - R19-b: Given a family with 5 members and exactly one Large package in stock, when ration is given, then the package is flour 20, rice 10, sugar 4, oil 4, daal 4.

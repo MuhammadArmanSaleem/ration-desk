@@ -75,7 +75,7 @@ The ration record already exists in the saved data. This feature fills it.
 | R18-a: the first ration in a month is accepted | R18-a | tests/03-distribution.test.ts |
 | R18-b: a second ration in the same month is refused | R18-b | tests/03-distribution.test.ts |
 | R18-c: 31 December and 1 January are different months | R18-c | tests/03-distribution.test.ts |
-| R18-d: a month already used in the past is refused | R18-d | tests/03-distribution.test.ts |
+| R18-d: the first day and the last day of a month are the same month | R18-d | tests/03-distribution.test.ts |
 | R18-e: another family is not blocked | R18-e | tests/03-distribution.test.ts |
 | R19-a: a 1-member family gets Small | R19-a | tests/03-distribution.test.ts |
 | R19-b: a 5-member family gets Large | R19-b | tests/03-distribution.test.ts |
