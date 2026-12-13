@@ -81,7 +81,7 @@ export default function FamiliesPage() {
         Register a family. The full CNIC is never shown on this screen.
       </p>
 
-      <form className="card grid" onSubmit={handleSubmit}>
+      <form className="card grid" onSubmit={handleSubmit} noValidate>
         <label>
           Head of the family
           <input
