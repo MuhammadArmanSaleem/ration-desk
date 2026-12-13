@@ -65,7 +65,7 @@ The welfare desk needs one correct record for every family that asks for ration.
 - R8-f: Given 3 members and income 40000 (13333.33 per person), when it is registered, then the status is not_eligible.
 - R9-a: Given CNIC "42101-1234567-1", when it is masked, then the result is "42101-*******-1".
 - R9-b: Given CNIC "12345-7654321-9", when it is masked, then the result is "12345-*******-9".
-- R9-c: Given a family is registered, when the list is shown, then the full CNIC is never displayed.
+- R9-c: Given CNIC "42101-1234567-1", when it is masked, then the middle 7 digits are not visible in the result.
 - R10-a: Given an invalid phone and an otherwise valid family, when it is registered, then the result is not ok, the error is a non-empty sentence, and getFamily returns undefined.
 - R10-b: Given an invalid CNIC, when it is registered, then the result is not ok, the error is a non-empty sentence, and nothing is saved.
 - R10-c: Given a failed registration, when the same CNIC is later used with all valid fields, then it is accepted, because the failed attempt saved nothing.

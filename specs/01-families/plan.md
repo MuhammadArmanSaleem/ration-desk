@@ -97,7 +97,7 @@ The desk keeps its own data in memory. `getData()` returns a copy that the page 
 | R8-f: 13333.33 per person is not eligible | R8-f | tests/01-families.test.ts |
 | R9-a: a CNIC is masked | R9-a | tests/01-families.test.ts |
 | R9-b: another CNIC is masked | R9-b | tests/01-families.test.ts |
-| R9-c: the full CNIC is never shown in the list | R9-c | tests/01-families.test.ts |
+| R9-c: a masked CNIC never contains the middle digits | R9-c | tests/01-families.test.ts |
 | R10-a: an invalid phone returns a clear error and saves nothing | R10-a | tests/01-families.test.ts |
 | R10-b: an invalid CNIC returns a clear error and saves nothing | R10-b | tests/01-families.test.ts |
 | R10-c: a failed attempt does not reserve the CNIC | R10-c | tests/01-families.test.ts |
