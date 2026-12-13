@@ -215,6 +215,52 @@ function loadState(saved: unknown): DeskState {
   return state;
 }
 
+function statusFor(income: number, members: number): Status {
+  if (income <= 8000 * members) return "eligible";
+  if (income <= 12000 * members) return "review";
+  return "not_eligible";
+}
+
+function validateFamily(
+  input: FamilyInput,
+  families: Map<string, Family>,
+): string | undefined {
+  if (!input || typeof input !== "object") {
+    return "Family details are missing.";
+  }
+  if (typeof input.name !== "string" || input.name.trim() === "") {
+    return "Name of the head of the family is required.";
+  }
+  if (typeof input.cnic !== "string" || !CNIC_PATTERN.test(input.cnic)) {
+    return "CNIC must look like 42101-1234567-1.";
+  }
+  if (typeof input.phone !== "string" || !PHONE_PATTERN.test(input.phone)) {
+    return "Phone must be 11 digits and start with 03, like 03001234567.";
+  }
+  if (typeof input.area !== "string" || !isArea(input.area)) {
+    return "Area must be one of Naya Nazimabad, Orangi, Korangi, Lyari or Malir.";
+  }
+  if (
+    typeof input.members !== "number" ||
+    !Number.isInteger(input.members) ||
+    input.members < 1 ||
+    input.members > 20
+  ) {
+    return "Members must be a whole number from 1 to 20.";
+  }
+  if (
+    typeof input.income !== "number" ||
+    !Number.isInteger(input.income) ||
+    input.income < 0
+  ) {
+    return "Income must be a whole number of rupees, 0 or more.";
+  }
+  if (families.has(input.cnic)) {
+    return "This CNIC is already registered.";
+  }
+  return undefined;
+}
+
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
   if (typeof cnic !== "string") return "";
@@ -244,8 +290,23 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   let slipCounter = loaded.slipCounter;
 
   return {
-    registerFamily(_input) {
-      throw new Error("Not built yet");
+    registerFamily(input) {
+      const error = validateFamily(input, families);
+      if (error) return { ok: false, error };
+
+      const family: Family = {
+        name: input.name.trim(),
+        cnic: input.cnic,
+        phone: input.phone,
+        area: input.area as Area,
+        members: input.members,
+        income: input.income,
+        status: statusFor(input.income, input.members),
+      };
+
+      families.set(family.cnic, family);
+      registrationOrder.push(family.cnic);
+      return { ok: true, status: family.status };
     },
 
     getFamily(cnic) {
