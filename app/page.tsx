@@ -25,6 +25,14 @@ export default function Home() {
         </Link>
       </div>
 
+      <div className="card">
+        <h2>Distribution day</h2>
+        <p>Give the monthly package and print a slip number.</p>
+        <Link className="button" href="/distribute">
+          Open Distribution
+        </Link>
+      </div>
+
       <p className="muted">
         Data is saved in this browser, so it stays after a refresh.
       </p>
