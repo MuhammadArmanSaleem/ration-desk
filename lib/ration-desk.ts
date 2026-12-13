@@ -53,9 +53,177 @@ export type RationDesk = {
   getData(): DeskData;
 };
 
+/** A successful ration. Stored for the monthly report. */
+type RationRecord = {
+  cnic: string;
+  date: string;
+  month: string;
+  slip: string;
+  package: Record<Item, number>;
+  area?: Area;
+};
+
+/** What the desk keeps between actions. */
+type DeskState = {
+  families: Family[];
+  registrationOrder: string[];
+  stock: Record<Item, number>;
+  rations: RationRecord[];
+  slipCounter: number;
+};
+
+const CNIC_PATTERN = /^\d{5}-\d{7}-\d{1}$/;
+const PHONE_PATTERN = /^03\d{9}$/;
+
+function emptyStock(): Record<Item, number> {
+  return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+}
+
+function emptyState(): DeskState {
+  return {
+    families: [],
+    registrationOrder: [],
+    stock: emptyStock(),
+    rations: [],
+    slipCounter: 0,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isArea(value: unknown): value is Area {
+  return typeof value === "string" && (AREAS as readonly string[]).includes(value);
+}
+
+function isStatus(value: unknown): value is Status {
+  return value === "eligible" || value === "review" || value === "not_eligible";
+}
+
+function toFamily(value: unknown): Family | undefined {
+  if (!isRecord(value)) return undefined;
+  const { name, cnic, phone, area, members, income, status } = value;
+  if (
+    typeof name !== "string" ||
+    typeof cnic !== "string" ||
+    typeof phone !== "string" ||
+    !isArea(area) ||
+    typeof members !== "number" ||
+    !Number.isInteger(members) ||
+    members < 1 ||
+    members > 20 ||
+    typeof income !== "number" ||
+    !Number.isInteger(income) ||
+    income < 0 ||
+    !isStatus(status)
+  ) {
+    return undefined;
+  }
+  return { name, cnic, phone, area, members, income, status };
+}
+
+function toPackage(value: unknown): Record<Item, number> | undefined {
+  if (!isRecord(value)) return undefined;
+  const result = emptyStock();
+  for (const item of ITEMS) {
+    const quantity = value[item];
+    if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 0) {
+      return undefined;
+    }
+    result[item] = quantity;
+  }
+  return result;
+}
+
+function toRation(value: unknown): RationRecord | undefined {
+  if (!isRecord(value)) return undefined;
+  const { cnic, date, month, slip, area } = value;
+  if (
+    typeof cnic !== "string" ||
+    typeof date !== "string" ||
+    typeof month !== "string" ||
+    typeof slip !== "string"
+  ) {
+    return undefined;
+  }
+  const pkg = toPackage(value.package);
+  if (!pkg) return undefined;
+  return { cnic, date, month, slip, package: pkg, ...(isArea(area) ? { area } : {}) };
+}
+
+function maxSlip(rations: RationRecord[]): number {
+  let max = 0;
+  for (const ration of rations) {
+    const match = /^RD-(\d+)$/.exec(ration.slip);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  return max;
+}
+
+function loadState(saved: unknown): DeskState {
+  const state = emptyState();
+  if (!isRecord(saved)) return state;
+
+  const rawFamilies = Array.isArray(saved.families) ? saved.families : [];
+  const seen = new Set<string>();
+  for (const raw of rawFamilies) {
+    const family = toFamily(raw);
+    if (family && !seen.has(family.cnic)) {
+      state.families.push(family);
+      seen.add(family.cnic);
+    }
+  }
+
+  const rawOrder = Array.isArray(saved.registrationOrder) ? saved.registrationOrder : [];
+  for (const cnic of rawOrder) {
+    if (typeof cnic === "string" && seen.has(cnic) && !state.registrationOrder.includes(cnic)) {
+      state.registrationOrder.push(cnic);
+    }
+  }
+  for (const family of state.families) {
+    if (!state.registrationOrder.includes(family.cnic)) {
+      state.registrationOrder.push(family.cnic);
+    }
+  }
+
+  if (isRecord(saved.stock)) {
+    for (const item of ITEMS) {
+      const quantity = saved.stock[item];
+      if (typeof quantity === "number" && Number.isInteger(quantity) && quantity >= 0) {
+        state.stock[item] = quantity;
+      }
+    }
+  }
+
+  const rawRations = Array.isArray(saved.rations) ? saved.rations : [];
+  for (const raw of rawRations) {
+    const ration = toRation(raw);
+    if (ration) state.rations.push(ration);
+  }
+
+  if (
+    typeof saved.slipCounter === "number" &&
+    Number.isInteger(saved.slipCounter) &&
+    saved.slipCounter >= 0
+  ) {
+    state.slipCounter = saved.slipCounter;
+  } else {
+    state.slipCounter = maxSlip(state.rations);
+  }
+
+  return state;
+}
+
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
-  throw new Error("Not built yet");
+  if (typeof cnic !== "string") return "";
+  const parts = cnic.split("-");
+  if (parts.length !== 3) {
+    return cnic.replace(/\d/g, "*");
+  }
+  const [first, middle, last] = parts;
+  return `${first}-${middle.replace(/\d/g, "*")}-${last}`;
 }
 
 /**
@@ -63,5 +231,59 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const loaded = loadState(saved);
+  const families = new Map<string, Family>(
+    loaded.families.map((family) => [family.cnic, family]),
+  );
+  const registrationOrder = [...loaded.registrationOrder];
+  const stock = { ...loaded.stock };
+  const rations = loaded.rations.map((ration) => ({
+    ...ration,
+    package: { ...ration.package },
+  }));
+  let slipCounter = loaded.slipCounter;
+
+  return {
+    registerFamily(_input) {
+      throw new Error("Not built yet");
+    },
+
+    getFamily(cnic) {
+      const family = families.get(cnic);
+      return family ? { ...family } : undefined;
+    },
+
+    addStock(_item, _quantity) {
+      throw new Error("Not built yet");
+    },
+
+    getStock() {
+      throw new Error("Not built yet");
+    },
+
+    getLowStockItems() {
+      throw new Error("Not built yet");
+    },
+
+    distribute(_cnic, _date) {
+      throw new Error("Not built yet");
+    },
+
+    getMonthlyReport(_month) {
+      throw new Error("Not built yet");
+    },
+
+    getData() {
+      return {
+        families: Array.from(families.values()).map((family) => ({ ...family })),
+        registrationOrder: [...registrationOrder],
+        stock: { ...stock },
+        rations: rations.map((ration) => ({
+          ...ration,
+          package: { ...ration.package },
+        })),
+        slipCounter,
+      };
+    },
+  };
 }
