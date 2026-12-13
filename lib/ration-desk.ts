@@ -105,9 +105,19 @@ const LARGE_PACKAGE: Record<Item, number> = {
 };
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function packageFor(members: number): Record<Item, number> {
   return members <= 4 ? SMALL_PACKAGE : LARGE_PACKAGE;
+}
+
+/** R22 to R25: a report with every area and every item at 0. */
+function emptyReport(): MonthlyReport {
+  const byArea = {} as Record<Area, number>;
+  for (const area of AREAS) byArea[area] = 0;
+  const stockUsed = {} as Record<Item, number>;
+  for (const item of ITEMS) stockUsed[item] = 0;
+  return { familiesServed: 0, byArea, stockUsed, notServed: [] };
 }
 
 /** R23: only a real date in the shape YYYY-MM-DD is accepted. */
@@ -440,8 +450,33 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return { ok: true, slip, package: { ...pkg } };
     },
 
-    getMonthlyReport(_month) {
-      throw new Error("Not built yet");
+    getMonthlyReport(month) {
+      const result = emptyReport();
+      if (typeof month !== "string" || !MONTH_PATTERN.test(month)) {
+        return result;
+      }
+
+      const served = new Set<string>();
+      for (const ration of rations) {
+        if (ration.month !== month) continue;
+
+        result.familiesServed += 1;
+        served.add(ration.cnic);
+
+        const area = ration.area ?? families.get(ration.cnic)?.area;
+        if (area) result.byArea[area] += 1;
+
+        for (const item of ITEMS) {
+          result.stockUsed[item] += ration.package[item];
+        }
+      }
+
+      result.notServed = registrationOrder.filter((cnic) => {
+        const family = families.get(cnic);
+        return family !== undefined && family.status === "eligible" && !served.has(cnic);
+      });
+
+      return result;
     },
 
     getData() {
