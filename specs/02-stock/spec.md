@@ -1,7 +1,7 @@
 # Spec: Stock
 
 - Feature: 02 Stock (R11 to R15)
-- Status: Checked
+- Status: Done
 
 > A spec says WHAT and WHY. No code, file names or libraries.
 
