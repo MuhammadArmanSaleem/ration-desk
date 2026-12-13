@@ -1,8 +1,25 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main>
       <h1>Ration Desk</h1>
-      <p>Not built yet. First write AGENTS.md, then the spec for your first feature.</p>
+      <p>
+        A simple desk for a welfare centre. Register families, add stock, give
+        monthly ration and see the month&apos;s report.
+      </p>
+
+      <div className="card">
+        <h2>Families</h2>
+        <p>Register a family and see whether it is eligible for ration.</p>
+        <Link className="button" href="/families">
+          Open Families
+        </Link>
+      </div>
+
+      <p className="muted">
+        Data is saved in this browser, so it stays after a refresh.
+      </p>
     </main>
   );
 }
