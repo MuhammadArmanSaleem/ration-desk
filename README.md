@@ -2,7 +2,7 @@
 
 <!-- Fill this in at the end. Keep it short. -->
 
-**Live app:** (your Vercel link)
+**Live app:** ration-desk-five.vercel.app
 
 ## What it does
 Write 2 or 3 lines.
@@ -30,4 +30,4 @@ npm test
 ```
 
 ## Made by
-Your name, roll no. SMIT BootCamp 8.0
+Muhammad Arman Saleem, 03182360511. SMIT BootCamp 8.0
