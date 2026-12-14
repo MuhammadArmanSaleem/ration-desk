@@ -30,4 +30,4 @@ npm test
 ```
 
 ## Made by
-Muhammad Arman Saleem, 03182360511. SMIT BootCamp 8.0
+Muhammad Arman Saleem
